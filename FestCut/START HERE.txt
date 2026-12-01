@@ -1,0 +1,200 @@
+FESTCUT for After Effects: how to install and use it
+===================================================
+
+FestCut is a panel for After Effects (2019 or newer). It turns a song and a pile of
+clips into a fast, beat-synced edit: cuts on the beat, whip and zoom transitions,
+flashes and shake on the big hits, speed ramps and a color grade.
+
+You can use it in two ways:
+  A) Click buttons in the FestCut panel inside After Effects.
+  B) Let an AI (Claude Code or Google Antigravity) do the editing while you chat with it.
+
+You only need part 1 for A. Parts 2 and 3 are only for B.
+
+
+-------------------------------------------------------------------
+1. INSTALL (about 5 minutes)
+-------------------------------------------------------------------
+
+1. Unzip FestCut.zip anywhere, for example to your Desktop.
+
+2. Open the FestCut folder, go into "install" and double-click install.bat.
+   A black window opens, prints a few lines and says "Press any key".
+   - If Windows shows "Windows protected your PC", click "More info", then "Run anyway".
+   - No admin rights are needed.
+
+3. In After Effects, turn on this setting (needed for previews and some features):
+   Edit > Preferences > Scripting & Expressions >
+   tick "Allow Scripts to Write Files and Access Network".
+
+4. Restart After Effects, then open:  Window > Extensions > FestCut
+   Dock the panel wherever you like. The bottom of the panel should say
+   "Connected to After Effects ...".
+
+Optional but recommended: install ffmpeg (it reads M4A/AAC music and makes the clip
+previews the AI looks at). Open PowerShell and run:
+     winget install Gyan.FFmpeg
+Then restart After Effects.
+
+
+-------------------------------------------------------------------
+2. USE IT WITH BUTTONS (no AI needed)
+-------------------------------------------------------------------
+
+AUTO EDIT tab: builds a whole edit
+  1. Music: click "Choose file..." and pick the song (WAV or MP3 works best).
+     You'll see the beats and the BPM. Orange ticks are the big hits.
+     "Start in song" = where the edit should start in the song, in seconds.
+     "Max length" = how long the edit should be.
+  2. Clips: select your clips in the After Effects Project panel,
+     or choose "Folder" and pick a folder of clips.
+  3. Pick the rhythm and how much of each transition you want.
+  4. Click "Build edit". A new comp opens, inside a "FestCut" folder in your project.
+  Don't like it? Change "Seed" and click Build again for a different shuffle.
+  The same seed always gives the same edit.
+
+TOOLKIT tab: works on the comp you have open
+  - Add beat markers: select the music layer in the timeline first.
+  - Cut selected clips to beats: select the clip layers in the order you want them.
+    Cutting starts at the playhead.
+  - Whip / Zoom punch / Flash / Shake / Impact: added at the playhead.
+  - Speed ramp: on the selected layers (they need spare footage after the out point).
+  - Add grade: color, contrast, glow and vignette over the whole comp.
+
+Everything FestCut adds is ordinary layers and keyframes, so you can edit them by hand.
+Ctrl+Z undoes each action in one step.
+
+
+-------------------------------------------------------------------
+3. LET AN AI DO THE EDITING (Claude Code or Antigravity)
+-------------------------------------------------------------------
+
+The AI controls After Effects through the FestCut panel. It can look at your clips,
+build the edit, add effects, check frames of the result, and fix things, while you
+just tell it what you want.
+
+You need:
+  - Node.js (free): https://nodejs.org (the "LTS" version). Install it BEFORE running
+    install.bat, or run install.bat again after installing it.
+  - At least one of the two AI tools below, signed in with YOUR OWN account.
+  - After Effects open with the FestCut panel open (it can be docked or hidden behind
+    other panels, just not closed).
+
+You can check that the AI connection is on in the panel: Toolkit tab > "AI agents (MCP)"
+should say "Listening on 127.0.0.1:...".
+
+
+3a. CLAUDE CODE (uses your Claude Pro/Max subscription)
+---------------------------------------------------------
+  1. Open PowerShell and run:
+         npm install -g @anthropic-ai/claude-code
+  2. Run:   claude
+     and log in with your Claude account when it asks. Then type /exit.
+  3. Run install.bat again. It prints "Claude Code: registered".
+  4. Open After Effects with the FestCut panel. In PowerShell, run "claude" and type:
+         check FestCut status
+     When it asks permission to use a FestCut tool, choose the option to always allow it.
+
+  Bonus: the "Let Claude pick the best moments" tick box in the Auto edit tab also uses
+  Claude Code. It makes the button-based edit smarter, with no chatting needed.
+  Check it works in Toolkit > Settings > "Check Claude Code & ffmpeg".
+
+
+3b. GOOGLE ANTIGRAVITY (uses your Google account)
+---------------------------------------------------
+  1. Install Antigravity from https://antigravity.google
+     Its command-line tool is "agy". It is usually at:
+         %USERPROFILE%\.gemini\bin\agy.exe
+     If typing "agy" in PowerShell doesn't work, use that full path instead.
+
+  2. Sign in: in PowerShell run
+         %USERPROFILE%\.gemini\bin\agy.exe
+     A browser opens. Sign in with your Google account.
+     If it shows a code, paste it back into the SAME PowerShell window and press Enter.
+     (The code only works in the window that asked for it, and only for a minute or two.)
+
+  3. If it says "Your current account is not eligible for Antigravity. Verify your
+     account": open the accounts.google.com link it prints, complete Google's check,
+     then run the command again. If Google still refuses, sign in with another
+     personal Google account (work and school accounts are often blocked).
+
+  4. Test it:
+         %USERPROFILE%\.gemini\bin\agy.exe -p "hi"
+     It should answer normally.
+
+  5. Run install.bat again. It prints "Antigravity: registered".
+     (Manual way, if needed, as one line:
+      agy mcp add festcut node "%APPDATA%\Adobe\CEP\extensions\FestCut\mcp\server.js")
+     Check with:   agy mcp list   (festcut should say "enabled")
+
+  6. Use it: open After Effects with the FestCut panel, then either
+       - in the Antigravity app, open the agent chat and type:  check FestCut status
+       - or in PowerShell run "agy" and type the same thing.
+     When it asks permission for the FestCut tool, allow it (choose "always" if offered).
+
+  One-shot commands (the AI does the job and exits, no questions asked) need the FestCut
+  tools allowed up front. Copy this as ONE line. --settings must come BEFORE -p:
+
+     agy --settings "{\"permissions\":{\"allow\":[\"mcp(festcut/*)\"]}}" -p "build a 20 second edit from my selected clips to D:\Music\song.mp3"
+
+
+3c. THINGS TO ASK THE AI
+------------------------
+  - "Check FestCut status."
+  - "Look at the clips in my project, rate them, and build a 20 second vertical edit
+     to D:\Music\song.mp3. Put the best crowd shots on the drop."
+  - "Start the song at 45 seconds and cut faster."
+  - "Preview the frames at 3, 8 and 12 seconds and tell me what looks wrong."
+  - "Add a zoom punch on every big hit after 10 seconds."
+  - "Speed-ramp layers 4 and 7."
+  - "Add a title 'FEST 2026' for the first 2 seconds, white, bold, centred."
+  - "Undo that."
+
+  Tips:
+  - Give full file paths for songs and folders (right-click the file in Explorer,
+    then "Copy as path").
+  - The AI can see frames of your clips and of its result, so ask it to check its work.
+  - Everything it does can be undone with Ctrl+Z in After Effects.
+  - Custom scripts: the AI can run its own After Effects scripts for things FestCut has
+    no button for (titles, masks, keyframes). Turn this off in Toolkit > Settings
+    ("Allow agents to run custom ExtendScript") if you don't want that.
+
+
+-------------------------------------------------------------------
+4. IF SOMETHING GOES WRONG
+-------------------------------------------------------------------
+
+  FestCut isn't in Window > Extensions
+     -> Run install.bat again, then fully restart After Effects.
+
+  Red message at the bottom of the panel
+     -> Take a screenshot and send it (it says what failed and where).
+
+  "Could not read this audio"
+     -> Convert the song to WAV or MP3, or install ffmpeg (see part 1).
+
+  AI says "FestCut is not running" or "panel is closed"
+     -> Open After Effects and Window > Extensions > FestCut, then ask again.
+
+  AI says "FestCut panel restarted"
+     -> Just ask again.
+
+  Preview frames don't work
+     -> Turn on "Allow Scripts to Write Files and Access Network" (part 1, step 3).
+
+  "Claude Code is not logged in" / Antigravity asks to sign in again
+     -> Run "claude" or "agy" once in PowerShell and sign in.
+
+  Speed ramp says "Nothing ramped"
+     -> The clip is too short: the shot needs extra footage after its out point.
+
+  An effect setting doesn't apply (mostly on non-English After Effects)
+     -> Send a screenshot; it's a quick fix.
+
+  Need the full error log?
+     -> While the panel is open, go to http://localhost:8088 in Chrome.
+
+To uninstall: delete  %APPDATA%\Adobe\CEP\extensions\FestCut
+and disconnect the AI tools by running, as one line:
+     node "%APPDATA%\Adobe\CEP\extensions\FestCut\mcp\register.js" --remove
+(run that one BEFORE deleting the folder).

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FestCut</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">FestCut</div>
+    <nav>
+      <button class="tab active" data-tab="auto">Auto edit</button>
+      <button class="tab" data-tab="tools">Toolkit</button>
+    </nav>
+  </header>
+
+  <!-- ================= AUTO EDIT ================= -->
+  <section id="tab-auto" class="pane active">
+    <fieldset>
+      <legend>1 · Music</legend>
+      <div class="row">
+        <button id="btnPickMusic">Choose file…</button>
+        <button id="btnSelMusic" title="Use the audio file selected in the Project panel">Use selected</button>
+      </div>
+      <div id="musicName" class="file muted">No music chosen</div>
+      <canvas id="beatView" height="54"></canvas>
+      <div id="beatInfo" class="muted small"></div>
+      <div class="grid2">
+        <label>Start in song (s)<input id="start" type="number" min="0" step="0.5" value="0"></label>
+        <label>Max length (s)<input id="maxDuration" type="number" min="3" step="1" value="30"></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>2 · Clips</legend>
+      <div class="seg">
+        <label><input type="radio" name="clipSource" value="selection" checked> Selected in Project</label>
+        <label><input type="radio" name="clipSource" value="folder"> Folder</label>
+      </div>
+      <div class="row" id="folderRow" hidden>
+        <button id="btnPickFolder">Choose folder…</button>
+        <span id="folderName" class="file muted">none</span>
+      </div>
+      <label class="check"><input type="checkbox" id="useClaude"> Let Claude pick the best moments</label>
+      <div id="claudeRow" class="claude" hidden>
+        <label>Model
+          <select id="claudeModel">
+            <option value="sonnet" selected>Sonnet (recommended)</option>
+            <option value="haiku">Haiku (fastest, lighter on limits)</option>
+            <option value="opus">Opus (most careful)</option>
+          </select>
+        </label>
+        <p class="muted small">Runs Claude Code on this PC with your Claude subscription. Ratings are cached, so rebuilding is instant.</p>
+      </div>
+      <label>Order
+        <select id="order">
+          <option value="shuffle">Shuffle</option>
+          <option value="name">By file name</option>
+          <option value="selection">As selected</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>3 · Rhythm &amp; style</legend>
+      <label>Cut on
+        <select id="rhythm">
+          <option value="adaptive">Adaptive (faster when the song hits)</option>
+          <option value="1">Every beat</option>
+          <option value="2">Every 2 beats</option>
+          <option value="4">Every 4 beats</option>
+        </select>
+      </label>
+      <div class="mix">
+        <label>Hard cut<input type="range" id="mix_cut" min="0" max="100" value="35"></label>
+        <label>Whip ↔<input type="range" id="mix_whip" min="0" max="100" value="25"></label>
+        <label>Whip ↕<input type="range" id="mix_whipV" min="0" max="100" value="10"></label>
+        <label>Zoom<input type="range" id="mix_zoom" min="0" max="100" value="20"></label>
+        <label>Flash<input type="range" id="mix_flash" min="0" max="100" value="10"></label>
+      </div>
+      <div class="grid2">
+        <label>Speed ramps<input type="range" id="rampChance" min="0" max="100" value="25"></label>
+        <label>Transition frames<input type="number" id="transitionFrames" min="2" max="16" value="6"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="impacts" checked> Flash + shake on the hardest hits</label>
+      <label class="check"><input type="checkbox" id="grade" checked> Color grade + vignette</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>4 · Output</legend>
+      <div class="grid2">
+        <label>Format
+          <select id="format">
+            <option value="1080x1920">Vertical 1080×1920</option>
+            <option value="1920x1080">Landscape 1920×1080</option>
+            <option value="1080x1080">Square 1080×1080</option>
+          </select>
+        </label>
+        <label>FPS
+          <select id="fps">
+            <option>24</option><option>25</option><option selected>30</option><option>60</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>Comp name<input id="compName" value="FestCut Edit"></label>
+        <label>Seed<input id="seed" type="number" value="7" title="Same seed = same edit. Change it for a different shuffle."></label>
+      </div>
+    </fieldset>
+
+    <button id="btnBuild" class="primary">Build edit</button>
+  </section>
+
+  <!-- ================= TOOLKIT ================= -->
+  <section id="tab-tools" class="pane">
+    <fieldset>
+      <legend>Beats</legend>
+      <p class="muted small">Select the music layer in your timeline.</p>
+      <div class="row">
+        <button id="btnMarkers">Add beat markers</button>
+      </div>
+      <div class="row">
+        <button id="btnCutBeats">Cut selected clips to beats</button>
+        <select id="cutEvery" title="Beats per shot"><option>1</option><option selected>2</option><option>4</option></select>
+      </div>
+      <p class="muted small">Cutting starts at the first marker after the playhead and follows the order you selected the layers in.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>At the playhead</legend>
+      <div class="tiles">
+        <button data-fx="whip">Whip ↔</button>
+        <button data-fx="whipV">Whip ↕</button>
+        <button data-fx="zoom">Zoom punch</button>
+        <button data-fx="flash">Flash</button>
+        <button data-fx="shake">Shake</button>
+        <button data-fx="impact">Impact</button>
+      </div>
+      <label class="check"><input type="checkbox" id="reverse"> Reverse whip direction</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Selected layers</legend>
+      <div class="row">
+        <button id="btnRamp">Speed ramp</button>
+        <button id="btnGrade">Add grade</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Settings</legend>
+      <label>Claude Code command<input id="claudePath" placeholder="claude"></label>
+      <label>ffmpeg command<input id="ffmpegPath" placeholder="ffmpeg"></label>
+      <p class="muted small">Leave empty if they are on PATH. Otherwise paste the full path to claude.cmd / claude.exe and ffmpeg.exe.</p>
+      <div class="row">
+        <button id="btnCheck">Check Claude Code &amp; ffmpeg</button>
+        <button id="btnClearCache" title="Forget Claude's clip ratings">Clear ratings</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>AI agents (MCP)</legend>
+      <div id="bridgeInfo" class="small muted">Starting…</div>
+      <p class="muted small">Claude Code, Claude Desktop and Antigravity can control After Effects while this panel is open. See README for the one-time setup.</p>
+      <label class="check"><input type="checkbox" id="allowScripts" checked> Allow agents to run custom ExtendScript</label>
+    </fieldset>
+  </section>
+
+  <footer id="status" class="muted">Ready.</footer>
+
+  <script src="js/beats.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/claude.js"></script>
+  <script src="js/bridge.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
